@@ -196,7 +196,9 @@ table.hrt .nv{display:inline-block;min-width:30px;text-align:right;font-weight:6
 table.hrt .hb{display:inline-block;width:calc(100% - 40px);max-width:160px;height:8px;background:var(--surface2);border-radius:4px;vertical-align:middle;overflow:hidden}
 table.hrt .hb i{display:block;height:100%;background:var(--s4)}
 table.hrt tr.past{opacity:.45}table.hrt tr.hv td.tm{color:inherit;font-weight:600}
-table.hrt tfoot td{font-weight:600;border-bottom:0}table.hrt .rn{color:var(--bad);margin-left:3px}
+table.hrt tfoot td{font-weight:600;border-bottom:0}
+table.hrt .wsep{border-left:1px solid var(--line)}
+@media (max-width:560px){table.hrt{font-size:12px}table.hrt th,table.hrt td{padding:3px 3px}table.hrt .l{min-width:0}table.hrt .hb{display:none}table.hrt .nv{min-width:0;margin-right:0}}table.hrt td.wwarn{background:#fff3c4;color:#6b4e00}table.hrt td.wbad{background:#ffd9d6;color:#8a1c12;font-weight:600}table.hrt .rn{color:var(--bad);margin-left:3px}
 .day .hrgo{align-self:flex-start;min-height:32px;padding:4px 10px;font-size:12px}
 .days{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
 .day{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -236,7 +238,7 @@ footer a{color:var(--accent)}
 <div class="wrap">
   <header class="top">
     <h1><svg class="logo" viewBox="0 0 547.23 176.4" role="img" aria-label="ユキヨミ"><g transform="translate(38.2,38.2)"><g fill="none" stroke="currentColor" stroke-width="9.02" stroke-linecap="butt" stroke-linejoin="miter"><g transform="translate(0,0)"><path d="M23.6,38.2 H67.8 V76.4"/><line x1="10.6" y1="76.4" x2="89.4" y2="76.4"/></g><g transform="translate(123.61,0)"><line x1="14.6" y1="38.2" x2="85.4" y2="38.2"/><line x1="8.6" y1="61.8" x2="91.4" y2="61.8"/><line x1="42.2" y1="10.6" x2="57.8" y2="89.4"/></g><g transform="translate(247.22,0)"><path d="M19.6,23.6 H76.4 V76.4 H19.6"/><line x1="27.6" y1="50.0" x2="76.4" y2="50.0"/></g><g transform="translate(370.83,0)"><line x1="31.5" y1="17.8" x2="68.5" y2="27.4" stroke="#6fa9ee"/><line x1="26.5" y1="41.9" x2="73.5" y2="54.1" stroke="#3a78dd"/><line x1="20.1" y1="70.6" x2="79.9" y2="86.2" stroke="#3b3fc4"/></g></g></g></svg><small>国内スキー場の降雪予報 ・ 4つの気象モデルを比べて読む</small></h1>
-    <div class="meta"><span id="updated">読み込み中…</span><span id="ver" style="opacity:.6">v39</span><button class="btn" id="reload" type="button">最新に更新</button><button class="btn" id="camtoggle" type="button">ライブカメラ一覧</button></div>
+    <div class="meta"><span id="updated">読み込み中…</span><span id="ver" style="opacity:.6">v40</span><button class="btn" id="reload" type="button">最新に更新</button><button class="btn" id="camtoggle" type="button">ライブカメラ一覧</button></div>
   </header>
 
   <div id="msg"></div>
@@ -497,6 +499,12 @@ function snowE(s,i,r,e){ // 標高 e での1時間降雪 cm
   const p=s.P[i], t=tE(s,i,r,e); if(p==null||t==null||p<=0) return 0;
   return p*fracOf(t,s.H?s.H[i]:null)*ratioOf(t);
 }
+function windLv(s,i,r,z){ // スキー場の高さごとの風：山麓は地上10mの風、それより上は上空の風（地上の風から上空の風へ徐々に寄せる）
+  const up=windAt(s,i,z), sf=s.W0?s.W0[i]:null;
+  if(sf==null) return up; if(up==null) return sf;
+  const t=Math.max(0,Math.min(1,(z-r.base)/Math.max(300,r.top-r.base)));
+  return sf+(up-sf)*t;
+}
 function windAt(s,i,z){ // 標高 z 付近の上空風 m/s（925/850/700hPa から内挿）
   const a=s.W9?s.W9[i]:null, b=s.W8?s.W8[i]:null, c=s.W7?s.W7[i]:null;
   if(z<=800) return a!=null?a:b;
@@ -514,7 +522,7 @@ function windVec(s,i,z){ // 標高 z 付近の風ベクトル [東向き成分, 
 function pack(h,m){ const g=v=>{const a=series(h,v,m); return valid(a)?a:null};
   const T=g("temperature_2m"), P=g("precipitation"); if(!T||!P) return null;
   return {m,T,P,H:g("relative_humidity_2m"),T9:g("temperature_925hPa"),T8:g("temperature_850hPa"),T7:g("temperature_700hPa"),
-    W9:g("wind_speed_925hPa"),W8:g("wind_speed_850hPa"),W7:g("wind_speed_700hPa"),D9:g("wind_direction_925hPa"),D8:g("wind_direction_850hPa"),D7:g("wind_direction_700hPa"),G:g("wind_gusts_10m"),F:g("freezing_level_height"),C:g("cloud_cover")};
+    W9:g("wind_speed_925hPa"),W8:g("wind_speed_850hPa"),W7:g("wind_speed_700hPa"),D9:g("wind_direction_925hPa"),D8:g("wind_direction_850hPa"),D7:g("wind_direction_700hPa"),G:g("wind_gusts_10m"),W0:g("wind_speed_10m"),F:g("freezing_level_height"),C:g("cloud_cover")};
 }
 function series(h,v,m){ return h[v+"_"+m] || h[v] || null; }
 function valid(a){ return !!a && a.some(x=>x!=null); }
@@ -555,7 +563,7 @@ function mockHourly(r,models,seed){ // 動作確認用の合成データ
       const lim=m==="icon_seamless"?180:m==="jma_seamless"?264:9999; if(i>=lim){T[T.length-1]=null;P.push(null);W.push(null);G.push(null);F.push(null);continue;}
       P.push(Math.round(storm*(1.6+mi*0.25)*10)/10); W.push(3+storm*4); G.push(m==="jma_seamless"?null:6+storm*(9+mi*2)); F.push(m.indexOf("gfs")>=0||m.indexOf("icon")>=0?1200+Math.sin(i/30)*500:null);
     }
-    h["temperature_2m_"+m]=T;h["precipitation_"+m]=P;h["wind_gusts_10m_"+m]=G;h["freezing_level_height_"+m]=F;
+    h["temperature_2m_"+m]=T;h["precipitation_"+m]=P;h["wind_gusts_10m_"+m]=G;h["wind_speed_10m_"+m]=W.map(w=>w==null?null:Math.round(w*0.6*10)/10);h["freezing_level_height_"+m]=F;
     h["relative_humidity_2m_"+m]=T.map((t,i)=>t==null?null:(P[i]>0?95:70));
     const up=(z,k)=>T.map((t,i)=>t==null?null:Math.round((t-(z-r.mid)/1000*(k+Math.sin(i/9)*2))*10)/10);
     h["temperature_925hPa_"+m]=up(800,5);h["temperature_850hPa_"+m]=up(1500,5);h["temperature_700hPa_"+m]=up(3050,5.5);
@@ -645,7 +653,7 @@ async function loadDetail(r,force){
   if(MOCK) arr=[mockHourly(r,MODELS.map(m=>m[0]),R.indexOf(r))];
   let alt=false;
   if(!MOCK) try{ arr = await getJSON(API+"?latitude="+r.lat+"&longitude="+r.lon+"&elevation="+r.mid+
-    "&hourly=temperature_2m,precipitation,relative_humidity_2m,wind_gusts_10m,freezing_level_height,temperature_925hPa,temperature_850hPa,temperature_700hPa,wind_speed_925hPa,wind_speed_850hPa,wind_speed_700hPa,wind_direction_925hPa,wind_direction_850hPa,wind_direction_700hPa&models="+MODELS.map(m=>m[0]).join(",")+
+    "&hourly=temperature_2m,precipitation,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,freezing_level_height,temperature_925hPa,temperature_850hPa,temperature_700hPa,wind_speed_925hPa,wind_speed_850hPa,wind_speed_700hPa,wind_direction_925hPa,wind_direction_850hPa,wind_direction_700hPa&models="+MODELS.map(m=>m[0]).join(",")+
     "&forecast_days="+DAYS+"&timezone=Asia%2FTokyo&wind_speed_unit=ms"); }
   catch(e){ try{ arr=[await metHourly(r)]; alt=true; }catch(e2){ throw e; } }
   const h = arr[0].hourly, time = h.time, days = dayIndex(time);
@@ -657,7 +665,7 @@ async function loadDetail(r,force){
   const hourly = time.map((_,i)=>({ snow: sn(i,r.top), mid: sn(i,r.mid), base: sn(i,r.base),
     t: median(ms.map(s=>tE(s,i,r,r.top))), tb: median(ms.map(s=>tE(s,i,r,r.base))),
     rain: median(ms.map(s=>{ const f=fracE(s,i,r,r.base); return s.P[i]==null||f==null?null:s.P[i]*(1-f); })),
-    w: median(ms.map(s=>windAt(s,i,r.top))), g: median(ms.map(s=>s.G?s.G[i]:null)) }));
+    w: median(ms.map(s=>windLv(s,i,r,r.top))), wm: median(ms.map(s=>windLv(s,i,r,r.mid))), wb: median(ms.map(s=>windLv(s,i,r,r.base))), g: median(ms.map(s=>s.G?s.G[i]:null)) }));
   const out = days.map((d,di)=>{
     const ok = ms.filter(s=>dayOK(s,d));
     const perModel = ms.map(s=>({label:s.label, cm: ok.indexOf(s)<0 ? null : d.idx.reduce((a,i)=>a+snowE(s,i,r,r.top),0)}));
@@ -677,6 +685,8 @@ async function loadDetail(r,force){
     const gust = gusts.length?Math.max.apply(null,gusts):null;
     const tops = op.map(i=>median(ms.map(s=>windAt(s,i,r.top)))).filter(x=>x!=null);
     const wtop = tops.length?Math.max.apply(null,tops):null;
+    const mxOf = z=>{ const v=op.map(i=>median(ms.map(s=>windLv(s,i,r,z)))).filter(x=>x!=null); return v.length?Math.max.apply(null,v):null; };
+    const wmid = mxOf(r.mid), wbase = mxOf(r.base);
     const lv2 = Math.max(gust==null?-1:gust>=18?2:gust>=12?1:0, wtop==null?-1:wtop>=20?2:wtop>=14?1:0);
     const lift = lv2<0?["—",""] : lv2===2?["運休リスク","bad"] : lv2===1?["注意","warn"] : ["問題なし","good"];
     // 朝イチ: 前日18時〜当日9時
@@ -688,7 +698,7 @@ async function loadDetail(r,force){
     d.idx.forEach(i=>{ const us=[],vs=[],sp=[]; ms.forEach(s=>{const w2=windVec(s,i,r.top); if(w2){us.push(w2[0]);vs.push(w2[1]);sp.push(w2[2]);}});
       if(!us.length) return; const g=(hourly[i].snow||0)+0.02; U+=median(us)*g; V+=median(vs)*g; SP+=median(sp)*g; WT+=g; });
     const wdir = WT ? (Math.atan2(-U,-V)*180/Math.PI+360)%360 : null, wspd = WT ? SP/WT : null;
-    return {date:d.date, top, lv, perModel, conf, q, gust, wtop, lift, am, fz, nOk: ok.length, prof, wdir, wspd};
+    return {date:d.date, top, lv, perModel, conf, q, gust, wtop, wmid, wbase, lift, am, fz, nOk: ok.length, prof, wdir, wspd};
   });
   const res = {at: alt ? Date.now()-(CACHE_MIN-20)*60e3 : Date.now(), time, hourly, days:out, nModels:ms.length, dayStart:days.map(d=>d.idx[0]), dayIdx:days.map(d=>d.idx), alt};
   DET[r.id]=res; return res;
@@ -1244,7 +1254,7 @@ async function renderDetail(force,scroll){
       '<button type="button" class="btn hrgo" data-hd="'+i+'">1時間ごとを見る</button>'+
       '<div class="big">'+r0(x.top)+'<span>cm（山頂）</span></div>'+'<div class="ens" id="ens'+i+'"></div>'+
       '<div class="pills"><span class="pill '+x.q[1]+'">雪質 '+x.q[0]+'</span><span class="pill '+x.conf[1]+'" id="encf'+i+'" title="4モデルの予想のそろい具合で判定（アンサンブル予報が取れると置き換わります）">確からしさ '+x.conf[0]+(x.nOk<d.nModels?"（"+x.nOk+"モデル）":"")+'</span>'+(i>=7?'<span class="pill warn">先の予報</span>':'')+'<span class="pill '+x.lift[1]+'">リフト '+x.lift[0]+'</span></div>'+
-      '<div class="am">風（8〜16時の最大）山頂付近 '+(x.wtop==null?"—":r0(x.wtop)+"m/s")+' ／ 地上の突風 '+(x.gust==null?"—":r0(x.gust)+"m/s")+'</div>'+
+      '<div class="am">風（8〜16時の最大）山頂 '+(x.wtop==null?"—":r0(x.wtop))+' ・ 中腹 '+(x.wmid==null?"—":r0(x.wmid))+' ・ 山麓 '+(x.wbase==null?"—":r0(x.wbase))+' m/s ／ 突風 '+(x.gust==null?"—":r0(x.gust)+"m/s")+'</div>'+
       '<div class="lv">'+x.lv.map(l=>'<span class="k">'+l.k+'</span><span class="bar"><i style="width:'+Math.min(100,(l.cm||0)/maxTop*100)+'%"></i></span><span class="v">'+r0(l.cm)+'cm</span><span class="t">'+r0(l.tmin)+'〜'+r0(l.tmax)+'℃'+(l.rain>=1?" 雨"+r0(l.rain)+"mm":"")+'</span>').join("")+'</div>'+
       '<div class="models">'+x.perModel.map(p=>'<span class="k">'+p.label+'</span><span class="bar"><i style="width:'+((p.cm||0)/mm*100)+'%;background:var(--muted)"></i></span><span class="v">'+(p.cm==null?"期間外":r0(p.cm))+'</span>').join("")+'</div>'+
       (x.fz!=null?'<div class="am">0℃ の高さ 約 '+Math.round(x.fz/50)*50+'m</div>':"")+'</div>';
@@ -1276,6 +1286,7 @@ function setupHourly(d,nd){
   $("hrdays").onclick=e=>{ const b=e.target.closest("[data-hd]"); if(!b) return; hrDay=+b.dataset.hd; draw(); };
   document.querySelectorAll(".hrgo").forEach(b=>b.onclick=()=>{ hrDay=+b.dataset.hd; draw(); $("hrly").scrollIntoView({behavior:"smooth",block:"start"}); });
 }
+const wcls=(v,gust)=>v==null?"":gust?(v>=18?"wbad":v>=12?"wwarn":""):(v>=15?"wbad":v>=10?"wwarn":"");
 function hourlyTable(d,di){
   const idx=d.dayIdx[di]||[], H=idx.map(i=>Object.assign({hh:+d.time[i].slice(11,13)},d.hourly[i]));
   if(!H.length) return '<p class="am">この日の時間ごとのデータがありません。</p>';
@@ -1284,12 +1295,12 @@ function hourlyTable(d,di){
   const f1=v=>v==null?"—":v<0.05?"·":(Math.round(v*10)/10).toFixed(1);
   const bar=v=>'<span class="hb"><i style="width:'+Math.min(100,(v||0)/mx*100)+'%"></i></span>';
   const sum=k=>H.reduce((a,h)=>a+(h[k]||0),0), rain=sum("rain");
-  return '<div class="hrscroll"><table class="hrt"><thead><tr><th>時刻</th><th class="l">山頂の降雪</th><th>中腹</th><th>山麓</th><th>山頂<br>気温</th><th>山麓<br>気温</th><th>山頂付近<br>の風</th></tr></thead><tbody>'+
+  return '<div class="hrscroll"><table class="hrt"><thead><tr><th>時刻</th><th class="l">雪<br>山頂</th><th>雪<br>中腹</th><th>雪<br>山麓</th><th class="wsep">気温<br>山頂</th><th>気温<br>山麓</th><th class="wsep">風<br>山頂</th><th>風<br>中腹</th><th>風<br>山麓</th><th>突風</th></tr></thead><tbody>'+
     H.map(h=>'<tr class="'+(today&&h.hh<curH?"past":"")+(h.snow>=1?" hv":"")+'"><td class="tm">'+h.hh+'時</td>'+
       '<td class="l"><span class="nv">'+f1(h.snow)+'</span>'+bar(h.snow)+'</td><td>'+f1(h.mid)+'</td><td>'+f1(h.base)+(h.rain>=0.5?'<small class="rn">雨</small>':'')+'</td>'+
-      '<td>'+r0(h.t)+'℃</td><td>'+r0(h.tb)+'℃</td><td>'+(h.w==null?"—":r0(h.w)+"m/s")+'</td></tr>').join("")+
-    '</tbody><tfoot><tr><td>合計</td><td class="l"><span class="nv">'+r0(sum("snow"))+'</span>cm</td><td>'+r0(sum("mid"))+'</td><td>'+r0(sum("base"))+'</td><td colspan="3" class="am">'+(rain>=1?"山麓で雨 約"+r0(rain)+"mm":"")+'</td></tr></tfoot></table></div>'+
-    '<p class="am">単位は cm/時（「·」はほぼ0）。各時間はモデルの中央値なので、合計は上の日ごとの値と少しずれることがあります。'+(today?"薄い行は過ぎた時間です。":"")+'</p>';
+      '<td class="wsep">'+r0(h.t)+'℃</td><td>'+r0(h.tb)+'℃</td>'+[h.w,h.wm,h.wb].map((v,k)=>'<td class="'+(k?"":"wsep ")+wcls(v)+'">'+(v==null?"—":r0(v))+'</td>').join("")+'<td class="'+wcls(h.g,1)+'">'+(h.g==null?"—":r0(h.g))+'</td></tr>').join("")+
+    '</tbody><tfoot><tr><td>合計</td><td class="l"><span class="nv">'+r0(sum("snow"))+'</span>cm</td><td>'+r0(sum("mid"))+'</td><td>'+r0(sum("base"))+'</td><td colspan="6" class="am">'+(rain>=1?"山麓で雨 約"+r0(rain)+"mm":"")+'</td></tr></tfoot></table></div>'+
+    '<p class="am">雪は cm/時（「·」はほぼ0）、風は m/s。風の山頂・中腹は上空の風をその高さで求めた値（尾根や開けた斜面の目安）、山麓は地上の風です。林の中や谷は表より弱くなります。色は強さの目安（黄＝やや強い、赤＝リフトが止まりやすい）。各時間はモデルの中央値なので、合計は上の日ごとの値と少しずれることがあります。'+(today?"薄い行は過ぎた時間です。":"")+'</p>';
 }
 function drawChart(d){
   const cv=$("chart"); if(!cv) return;
