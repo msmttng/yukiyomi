@@ -238,7 +238,7 @@ footer a{color:var(--accent)}
 :root[data-type="v2"]{ --ink:#0d1520; --muted:#3e4a5b; --line:#c6cfdb; }
 @media (prefers-color-scheme: dark){ :root[data-type="v2"]:not([data-theme="light"]){ --ink:#f2f5f9; --muted:#bcc7d5; --line:#3a4759; } }
 :root[data-type="v2"][data-theme="dark"]{ --ink:#f2f5f9; --muted:#bcc7d5; --line:#3a4759; }
-:root[data-type="v2"] body{font-size:16px;font-weight:500;line-height:1.7;-webkit-font-smoothing:antialiased}
+:root[data-type="v2"] body{font-size:16px;font-weight:500;line-height:1.7;-webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1;letter-spacing:.02em}
 :root[data-type="v2"] h1 small,:root[data-type="v2"] .meta{font-size:13px}
 :root[data-type="v2"] h2{font-size:19px;font-weight:700;letter-spacing:.02em}
 :root[data-type="v2"] h3{font-weight:700}
@@ -251,7 +251,8 @@ footer a{color:var(--accent)}
 :root[data-type="v2"] table.grid th{font-size:13px;color:var(--ink)}
 :root[data-type="v2"] table.grid td.name{font-size:15px}
 :root[data-type="v2"] table.grid td.name button.r{font-weight:700}
-:root[data-type="v2"] table.grid td.name .area{font-size:12px;font-weight:500}
+:root[data-type="v2"] table.grid td.name .area{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+:root[data-type="v2"] table.grid td.name .lbl{min-width:0}
 :root[data-type="v2"] td.c{font-size:22px;font-weight:700}
 :root[data-type="v2"] td.c .q{font-size:11px;font-weight:700;opacity:1}
 :root[data-type="v2"] td.sum{font-size:21px}
@@ -274,7 +275,7 @@ footer a{color:var(--accent)}
 :root[data-type="v2"] .umctl b{font-size:15px}
 @media (max-width:560px){
   :root[data-type="v2"] table.hrt{font-size:13px}
-  :root[data-type="v2"] table.grid td.name{font-size:14px}
+  :root[data-type="v2"] table.grid td.name{font-size:14px;max-width:140px;letter-spacing:0}
   :root[data-type="v2"] .shot .when{font-size:12px}
 }
 </style>
