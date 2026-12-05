@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="yukiyomi_icon_180.png?v=2">
 <link rel="manifest" href="yukiyomi.webmanifest">
 <title>ユキヨミ 国内降雪予報</title>
+<script>(function(){try{var sp=new URLSearchParams(location.search),pv=sp.get("preview"),q=sp.get("type");if(q==="v2"||q==="v1")localStorage.setItem("yukiyomi.type",q);var t=pv||localStorage.getItem("yukiyomi.type");if(t==="v2")document.documentElement.setAttribute("data-type","v2");}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -232,6 +233,50 @@ footer{font-size:12px;color:var(--muted)}
 footer a{color:var(--accent)}
 @media (max-width:480px){h1{font-size:21px}.day .big{font-size:34px}.panel{padding:12px 10px}table.grid td.name{font-size:13px;max-width:128px}table.grid{min-width:500px}td.c{min-width:40px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* ===== 文字を見やすくした版（v2）。?type=v2 で切り替え、?type=v1 で元に戻す ===== */
+:root[data-type="v2"]{ --ink:#0d1520; --muted:#3e4a5b; --line:#c6cfdb; }
+@media (prefers-color-scheme: dark){ :root[data-type="v2"]:not([data-theme="light"]){ --ink:#f2f5f9; --muted:#bcc7d5; --line:#3a4759; } }
+:root[data-type="v2"][data-theme="dark"]{ --ink:#f2f5f9; --muted:#bcc7d5; --line:#3a4759; }
+:root[data-type="v2"] body{font-size:16px;font-weight:500;line-height:1.7;-webkit-font-smoothing:antialiased}
+:root[data-type="v2"] h1 small,:root[data-type="v2"] .meta{font-size:13px}
+:root[data-type="v2"] h2{font-size:19px;font-weight:700;letter-spacing:.02em}
+:root[data-type="v2"] h3{font-weight:700}
+:root[data-type="v2"] .btn{font-size:15px;font-weight:500}
+:root[data-type="v2"] .askp,:root[data-type="v2"] .banner,:root[data-type="v2"] .controls label,:root[data-type="v2"] .chip,:root[data-type="v2"] details.how,:root[data-type="v2"] .verify,:root[data-type="v2"] .obs,:root[data-type="v2"] details.recall{font-size:14px}
+:root[data-type="v2"] .pill{font-size:13px;font-weight:500;padding:2px 9px}
+:root[data-type="v2"] .legend{font-size:13px}
+:root[data-type="v2"] footer{font-size:13px}
+/* 降雪の表 */
+:root[data-type="v2"] table.grid th{font-size:13px;color:var(--ink)}
+:root[data-type="v2"] table.grid td.name{font-size:15px}
+:root[data-type="v2"] table.grid td.name button.r{font-weight:700}
+:root[data-type="v2"] table.grid td.name .area{font-size:12px;font-weight:500}
+:root[data-type="v2"] td.c{font-size:22px;font-weight:700}
+:root[data-type="v2"] td.c .q{font-size:11px;font-weight:700;opacity:1}
+:root[data-type="v2"] td.sum{font-size:21px}
+/* おすすめ・当たり日 */
+:root[data-type="v2"] .rec .n{font-size:17px}
+:root[data-type="v2"] .rec .sub,:root[data-type="v2"] .rec .rk,:root[data-type="v2"] .hit .d,:root[data-type="v2"] .dhead .sub{font-size:13px}
+:root[data-type="v2"] table.rect{font-size:13px}
+/* 詳細 */
+:root[data-type="v2"] .day .am,:root[data-type="v2"] .lv .k,:root[data-type="v2"] .lv .t,:root[data-type="v2"] .models,:root[data-type="v2"] .ens,:root[data-type="v2"] .obs .n,:root[data-type="v2"] .cams .n,:root[data-type="v2"] #askprev{font-size:13px}
+:root[data-type="v2"] .lv{font-size:14px}
+:root[data-type="v2"] table.hrt{font-size:14px}
+:root[data-type="v2"] table.hrt th{font-size:12px;color:var(--ink);font-weight:700}
+:root[data-type="v2"] table.hrt tr.past{opacity:.6}
+:root[data-type="v2"] .day .hrgo{font-size:13px}
+/* カメラ・地図 */
+:root[data-type="v2"] .shot .meta2,:root[data-type="v2"] .shot .cap{font-size:13px}
+:root[data-type="v2"] .shot .when,:root[data-type="v2"] .shot .go,:root[data-type="v2"] .emb .cap{font-size:12px}
+:root[data-type="v2"] .camarea{font-size:15px;color:var(--ink)}
+:root[data-type="v2"] .umleg{font-size:12px;height:24px}
+:root[data-type="v2"] .umctl b{font-size:15px}
+@media (max-width:560px){
+  :root[data-type="v2"] table.hrt{font-size:13px}
+  :root[data-type="v2"] table.grid td.name{font-size:14px}
+  :root[data-type="v2"] .shot .when{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -1137,15 +1182,15 @@ function umDraw(){
   g.strokeStyle="rgba(255,255,255,.75)"; g.lineWidth=1;
   zl.forEach(L=>{ g.beginPath(); ZC[L].forEach(([p,q])=>{g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);}); g.stroke(); });
   // ラベル（高度は左右2か所、目安の気温は1か所）
-  g.font="10px system-ui,sans-serif"; g.textAlign="center"; g.textBaseline="middle";
+  const V2=document.documentElement.dataset.type==="v2"; g.font=(V2?"bold 12px":"10px")+" system-ui,sans-serif"; g.textAlign="center"; g.textBaseline="middle";
   const lab=(segs,txt,xf,fg,bg)=>{ let best=null,bd=1e9; segs.forEach(([p,q])=>{ const dd=Math.abs((p[0]+q[0])/2-W*xf); if(dd<bd){bd=dd;best=[(p[0]+q[0])/2,(p[1]+q[1])/2];} }); if(!best||bd>W*0.08) return;
-    const w=g.measureText(txt).width+6; g.fillStyle=bg; g.fillRect(best[0]-w/2,best[1]-7,w,14); g.fillStyle=fg; g.fillText(txt,best[0],best[1]); };
+    const w=g.measureText(txt).width+6, hh=V2?17:14; g.fillStyle=bg; g.fillRect(best[0]-w/2,best[1]-hh/2,w,hh); g.fillStyle=fg; g.fillText(txt,best[0],best[1]); };
   zl.forEach(L=>{ [0.12,0.62].forEach(xf=>lab(ZC[L],String(Math.round(L/10)),xf,"#222","rgba(255,255,255,.8)")); });
   lv.key.forEach((L,i)=>lab(TC[L],L+"℃",i?0.42:0.85,"#fff","rgba(0,0,0,.6)"));
   // 目印
   [["白馬",36.70,137.84],["ニセコ",42.86,140.69]].forEach(([n,la,lo])=>{ const x=P.x(lo), y=P.y(la), t=umAt(T,lo,la);
     g.fillStyle="#111"; g.beginPath(); g.arc(x,y,3.5,0,7); g.fill(); g.fillStyle="#fff"; g.beginPath(); g.arc(x,y,2,0,7); g.fill();
-    const txt=n+" "+(isNaN(t)?"—":Math.round(t)+"℃"); g.font="bold 11px system-ui,sans-serif"; g.textAlign="left"; const w=g.measureText(txt).width+8;
+    const txt=n+" "+(isNaN(t)?"—":Math.round(t)+"℃"); g.font=(V2?"bold 13px":"bold 11px")+" system-ui,sans-serif"; g.textAlign="left"; const w=g.measureText(txt).width+8;
     g.fillStyle="rgba(0,0,0,.65)"; g.fillRect(x+6,y-8,w,16); g.fillStyle="#fff"; g.fillText(txt,x+10,y); });
   g.textAlign="center";
   // 時刻
